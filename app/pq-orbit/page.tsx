@@ -201,22 +201,16 @@ const TIMELINE = [
     href: "https://forkcast.org/calls/acdt/108/",
   },
   {
-    date: "Dec 21",
-    text: "An open pull request adds EIP-8558 to the Izar specs, with the same parameters, in case it is chosen.",
-    href: "https://github.com/ethereum/consensus-specs/pull/6044",
-  },
-  {
     date: "Dec 22",
-    text: "ACDC #194 has a deep dive on PQ Orbit and may decide which design goes into Izar.",
-    href: "https://github.com/ethereum/pm/issues/2346",
+    text: "PQ Orbit is on the agenda of ACDC #194, and EIP-8558 is merged into the Izar specs the same day.",
+    href: "https://github.com/ethereum/consensus-specs/pull/6044",
   },
 ];
 
 const SOURCES = [
   { label: "EIP-8558: Post-Quantum Orbit Consensus", href: "https://eips.ethereum.org/EIPS/eip-8558" },
   { label: "EIP-8558 update to match the spec (open PR)", href: "https://github.com/ethereum/EIPs/pull/12933" },
-  { label: `consensus-specs pq-orbit @ ${PQ_ORBIT_SPEC_COMMIT.slice(0, 7)}`, href: PQ_ORBIT_SPEC_URL },
-  { label: "Izar specs", href: "https://github.com/ethereum/consensus-specs/tree/master/specs/izar" },
+  { label: `Izar specs @ ${PQ_ORBIT_SPEC_COMMIT.slice(0, 7)}`, href: PQ_ORBIT_SPEC_URL },
   {
     label: "Ladislaus: Core attester diversity simulator (code)",
     href: "https://github.com/ladidan/pq-orbit-diversity-sim",
@@ -264,17 +258,17 @@ export default function PqOrbitPage() {
         <aside className="orbit-status" aria-label="Proposal status">
           <div className="network-status is-snapshot">
             <span className="status-dot" aria-hidden="true" />
-            Draft · not scheduled
+            Draft · in the Izar specs
           </div>
           <p>
-            A candidate for <strong>Izar</strong>, the consensus-layer fork that
-            moves validators to post-quantum keys. The other is PQ Gasper, the
-            leanVM path. ACDC #194 may choose between them on Dec 22.
+            PQ Orbit was merged into the specs for <strong>Izar</strong> on Dec 22.
+            Izar is the consensus-layer fork that moves validators to post-quantum
+            keys, and it has no date yet. The alternative, PQ Gasper, needs leanVM.
           </p>
           <small>
             Checked {asOf} ·{" "}
             <a href={PQ_ORBIT_SPEC_URL} rel="noreferrer" target="_blank">
-              pq-orbit @ {PQ_ORBIT_SPEC_COMMIT.slice(0, 7)} <ExternalArrow />
+              Izar specs @ {PQ_ORBIT_SPEC_COMMIT.slice(0, 7)} <ExternalArrow />
             </a>
           </small>
         </aside>
@@ -452,9 +446,9 @@ export default function PqOrbitPage() {
               a consolidation at the fork.
             </li>
             <li>
-              Whether to ship PQ Orbit or wait for leanVM aggregation, which ACDC #194
-              may settle on Dec 22, and when: March, April and May 2027 were all
-              floated on the Dec 15 PQ-CL call.
+              When Izar ships: March, April and May 2027 were all floated on the
+              Dec 15 PQ-CL call. Until then its EIPs are drafts that can change or be
+              removed.
             </li>
           </ul>
         </div>
@@ -464,11 +458,12 @@ export default function PqOrbitPage() {
         <div className="section-heading">
           <div>
             <p className="section-kicker">Status</p>
-            <h2 id="status-title">One of two paths for Izar.</h2>
+            <h2 id="status-title">Merged into the Izar specs.</h2>
           </div>
           <p>
-            Both paths keep Gasper. Decoupled consensus, which shortens finality,
-            could follow once aggregation exists.
+            PQ Gasper, the alternative for Izar, also keeps today’s protocol but
+            needs leanVM. Decoupled consensus, which shortens finality, could follow
+            once aggregation exists.
           </p>
         </div>
 
@@ -549,7 +544,7 @@ export default function PqOrbitPage() {
           </ul>
           <p>
             Values are provisional and change almost daily. This page follows the
-            spec branch as of {asOf}.
+            Izar specs as of {asOf}.
           </p>
         </div>
       </section>

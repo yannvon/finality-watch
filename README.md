@@ -91,12 +91,12 @@ votes. They change no expected value.
 
 ## PQ Orbit
 
-The **PQ Orbit** tab (`/pq-orbit`) explains EIP-8558, a candidate design for
-moving the consensus layer to post-quantum signatures without aggregation: each
-epoch, a core of the largest validators and a rotating orbit of everyone else
-attest. Its parameters live in `app/lib/pq-orbit.ts`, pinned to a commit of the
-consensus-specs `pq-orbit` branch. The proposal changes almost daily, so update
-`PQ_ORBIT_AS_OF` and the commit together with any value.
+The **PQ Orbit** tab (`/pq-orbit`) explains EIP-8558, the design in the Izar
+specs for moving the consensus layer to post-quantum signatures without
+aggregation: each epoch, a core of the largest validators and a rotating orbit of
+everyone else attest. Its parameters live in `app/lib/pq-orbit.ts`, pinned to a
+commit of those specs. They change almost daily, so update `PQ_ORBIT_AS_OF` and
+the commit together with any value.
 
 PQ Orbit keeps Gasper, so finality takes as long as the explorer's coupled
 baseline however far stake consolidates. The consolidation slider shows what does
