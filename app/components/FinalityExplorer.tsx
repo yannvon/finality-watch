@@ -16,22 +16,22 @@ import {
   formatDuration,
   type FinalityTiming,
   type RoundImprovementId,
-} from "./lib/model";
-import { DcPipeline } from "./components/DcPipeline";
-import { DcVotingPattern } from "./components/DcVotingPattern";
-import { ExpertTimingDiagram } from "./components/ExpertTimingDiagram";
+} from "../lib/model";
+import { DcPipeline } from "./DcPipeline";
+import { DcVotingPattern } from "./DcVotingPattern";
+import { ExpertTimingDiagram } from "./ExpertTimingDiagram";
 import {
   ExternalArrow,
   SiteFooter,
   SiteHeader,
   WipBanner,
-} from "./components/SiteChrome";
+} from "./SiteChrome";
 import {
   FinalityTimeChart,
   protocolTimingAt,
   roundedSeconds,
-} from "./components/FinalityTimeChart";
-import { TransactionJourney } from "./components/TransactionJourney";
+} from "./FinalityTimeChart";
+import { TransactionJourney } from "./TransactionJourney";
 import {
   CONSENSUS_PROTOCOLS,
   PROTOCOL_BY_ID,
@@ -39,7 +39,7 @@ import {
   type ConsensusProtocol,
   type ConsensusProtocolId,
   type ProtocolTiming,
-} from "./lib/protocols";
+} from "../lib/protocols";
 import {
   DEFAULT_ROUND_IMPROVEMENTS,
   LOCAL_EIP_SNAPSHOT,
@@ -47,8 +47,8 @@ import {
   PROPOSAL_LAST_CHECKED,
   ROUND_IMPROVEMENTS,
   type ProposalId,
-} from "./lib/proposals";
-import networkSnapshot from "./data/network-snapshot.json";
+} from "../lib/proposals";
+import networkSnapshot from "../data/network-snapshot.json";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 const rawRoundEquation = `${REFERENCE_ROUND_SECONDS}s × identities ÷ ${formatCompactCount(REFERENCE_VALIDATORS)} ÷ stacked gain`;
@@ -840,7 +840,7 @@ function ProposalTrackerSection({
   );
 }
 
-export default function Home() {
+export function FinalityExplorer() {
   const network = networkSnapshot;
   const [scenarioValidators, setScenarioValidators] = useState(128_000);
   const [enabledImprovementIds, setEnabledImprovementIds] = useState<
@@ -1240,12 +1240,12 @@ export default function Home() {
   return (
     <main>
       <WipBanner />
-      <SiteHeader sections={EXPLORER_SECTIONS} />
+      <SiteHeader current="bls-dc" sections={EXPLORER_SECTIONS} />
 
       <section className="model-section model-first" id="model" aria-labelledby="model-title">
         <div className="model-heading model-heading-first">
           <div>
-            <p className="section-kicker">Ethereum consensus model</p>
+            <p className="section-kicker">BLS decoupled consensus</p>
             <h1 id="model-title">Finality explorer</h1>
             <div
               aria-label="Explorer view"

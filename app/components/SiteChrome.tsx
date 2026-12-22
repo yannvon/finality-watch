@@ -1,7 +1,18 @@
+import Link from "next/link";
+
+export type SitePage = "pq-orbit" | "bls-dc" | "pq-gasper" | "pq-dc";
+
 export type SiteSection = {
   href: string;
   label: string;
 };
+
+const SITE_PAGES: readonly { id: SitePage; href: string; label: string }[] = [
+  { id: "pq-orbit", href: "/pq-orbit", label: "PQ Orbit" },
+  { id: "bls-dc", href: "/bls-dc", label: "BLS DC" },
+  { id: "pq-gasper", href: "/pq-gasper", label: "PQ Gasper" },
+  { id: "pq-dc", href: "/pq-dc", label: "PQ DC" },
+];
 
 const FEEDBACK_URL = "https://github.com/ethereum/finality-watch/issues/new/choose";
 
@@ -40,18 +51,39 @@ export function WipBanner() {
   );
 }
 
-export function SiteHeader({ sections }: { sections: readonly SiteSection[] }) {
+// The center links jump within the current page; the tabs switch pages and
+// stay visible on phones, where the center links are hidden.
+export function SiteHeader({
+  current,
+  sections,
+}: {
+  current: SitePage;
+  sections?: readonly SiteSection[];
+}) {
   return (
     <header className="site-header" id="top">
-      <a className="brand" href="#top" aria-label="finality.watch home">
+      <Link className="brand" href="/" aria-label="finality.watch home">
         <BrandMark />
         finality<span>.watch</span>
-      </a>
-      <nav aria-label="Primary navigation">
-        {sections.map((section) => (
-          <a href={section.href} key={section.href}>
-            {section.label}
-          </a>
+      </Link>
+      {sections ? (
+        <nav aria-label="Primary navigation" className="section-links">
+          {sections.map((section) => (
+            <a href={section.href} key={section.href}>
+              {section.label}
+            </a>
+          ))}
+        </nav>
+      ) : null}
+      <nav aria-label="Pages" className="page-tabs">
+        {SITE_PAGES.map((page) => (
+          <Link
+            aria-current={page.id === current ? "page" : undefined}
+            href={page.href}
+            key={page.id}
+          >
+            {page.label}
+          </Link>
         ))}
       </nav>
     </header>
