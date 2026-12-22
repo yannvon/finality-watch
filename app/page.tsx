@@ -21,6 +21,12 @@ import { DcPipeline } from "./components/DcPipeline";
 import { DcVotingPattern } from "./components/DcVotingPattern";
 import { ExpertTimingDiagram } from "./components/ExpertTimingDiagram";
 import {
+  ExternalArrow,
+  SiteFooter,
+  SiteHeader,
+  WipBanner,
+} from "./components/SiteChrome";
+import {
   FinalityTimeChart,
   protocolTimingAt,
   roundedSeconds,
@@ -135,6 +141,12 @@ const CONTROL_HELP_ITEMS: readonly ControlHelpDefinition[] = [
   ),
 ];
 
+const EXPLORER_SECTIONS = [
+  { href: "#methodology", label: "Model" },
+  { href: "#pathways", label: "Research" },
+  { href: "#decoupling", label: "Decoupling" },
+];
+
 const CONTROL_HELP_BY_ID = new Map(
   CONTROL_HELP_ITEMS.map((item) => [item.id, item]),
 );
@@ -149,10 +161,6 @@ function formatObservedAt(value: string) {
     hour12: false,
     timeZone: "UTC",
   }).format(new Date(value));
-}
-
-function ExternalArrow() {
-  return <span aria-hidden="true">↗</span>;
 }
 
 function formatGain(value: number) {
@@ -1231,38 +1239,8 @@ export default function Home() {
 
   return (
     <main>
-      <aside className="wip-banner" aria-label="Work in progress notice">
-        <div>
-          <strong>Work in progress</strong>
-          <span>
-            This research preview is under active development. {" "}
-            <a
-              aria-label="Share feedback on GitHub (opens in a new tab)"
-              href="https://github.com/ethereum/finality-watch/issues/new/choose"
-              rel="noreferrer"
-              target="_blank"
-            >
-              Share feedback <ExternalArrow />
-            </a>
-          </span>
-        </div>
-      </aside>
-
-      <header className="site-header" id="top">
-        <a className="brand" href="#top" aria-label="finality.watch home">
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          finality<span>.watch</span>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a href="#methodology">Model</a>
-          <a href="#pathways">Research</a>
-          <a href="#decoupling">Decoupling</a>
-        </nav>
-      </header>
+      <WipBanner />
+      <SiteHeader sections={EXPLORER_SECTIONS} />
 
       <section className="model-section model-first" id="model" aria-labelledby="model-title">
         <div className="model-heading model-heading-first">
@@ -2062,36 +2040,7 @@ export default function Home() {
         </p>
       </section>
 
-      <footer>
-        <a className="brand footer-brand" href="#top">
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          finality<span>.watch</span>
-        </a>
-        <p>Exploring the path to faster Ethereum finality.</p>
-        <div className="footer-links">
-          <a
-            aria-label="Share feedback on GitHub (opens in a new tab)"
-            href="https://github.com/ethereum/finality-watch/issues/new/choose"
-            rel="noreferrer"
-            target="_blank"
-          >
-            Share feedback <ExternalArrow />
-          </a>
-          <a
-            aria-label="View finality.watch source on GitHub (opens in a new tab)"
-            href="https://github.com/ethereum/finality-watch"
-            rel="noreferrer"
-            target="_blank"
-          >
-            View source <ExternalArrow />
-          </a>
-          <a href="#top">Back to top ↑</a>
-        </div>
-      </footer>
+      <SiteFooter tagline="Exploring the path to faster Ethereum finality." />
     </main>
   );
 }
