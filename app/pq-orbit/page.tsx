@@ -202,8 +202,8 @@ const TIMELINE = [
   },
   {
     date: "Dec 22",
-    text: "PQ Orbit is on the agenda of ACDC #194, and EIP-8558 is merged into the Izar specs the same day.",
-    href: "https://github.com/ethereum/consensus-specs/pull/6044",
+    text: "ACDC #194 makes PQ Orbit the headliner of Izar and schedules it for inclusion, with no objections. EIP-8558 is merged into the Izar specs the same day.",
+    href: "https://forkcast.org/calls/acdc/194/",
   },
 ];
 
@@ -258,12 +258,12 @@ export default function PqOrbitPage() {
         <aside className="orbit-status" aria-label="Proposal status">
           <div className="network-status is-snapshot">
             <span className="status-dot" aria-hidden="true" />
-            Draft · in the Izar specs
+            Scheduled · Izar
           </div>
           <p>
-            PQ Orbit was merged into the specs for <strong>Izar</strong> on Dec 22.
-            Izar is the consensus-layer fork that moves validators to post-quantum
-            keys, and it has no date yet. The alternative, PQ Gasper, needs leanVM.
+            On Dec 22, core developers chose PQ Orbit for <strong>Izar</strong>, the
+            consensus-layer fork that moves validators to post-quantum keys. It is
+            meant as an interim step until leanVM is ready. Izar has no date yet.
           </p>
           <small>
             Checked {asOf} ·{" "}
@@ -446,9 +446,9 @@ export default function PqOrbitPage() {
               a consolidation at the fork.
             </li>
             <li>
-              When Izar ships: March, April and May 2027 were all floated on the
-              Dec 15 PQ-CL call. Until then its EIPs are drafts that can change or be
-              removed.
+              When Izar ships. On ACDC #194, some aimed for the end of March 2027 and
+              others expected late April or early May. Until then the details of PQ
+              Orbit can still change.
             </li>
           </ul>
         </div>
@@ -458,12 +458,12 @@ export default function PqOrbitPage() {
         <div className="section-heading">
           <div>
             <p className="section-kicker">Status</p>
-            <h2 id="status-title">Merged into the Izar specs.</h2>
+            <h2 id="status-title">Chosen for Izar.</h2>
           </div>
           <p>
-            PQ Gasper, the alternative for Izar, also keeps today’s protocol but
-            needs leanVM. Decoupled consensus, which shortens finality, could follow
-            once aggregation exists.
+            PQ Gasper, the alternative, also keeps today’s protocol but needs leanVM.
+            Decoupled consensus, which shortens finality, could follow once
+            aggregation exists.
           </p>
         </div>
 
