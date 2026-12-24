@@ -1,5 +1,5 @@
 // Rebuilds app/data/core-snapshot.json: who would sit in the PQ Orbit core, from
-// today's balances to fully merged ones. Balances and labels are adapted from
+// today's balances to all modelled merges. Balances and labels are adapted from
 // Stakalytics by pintail (https://pintail.xyz/staking/treemap/), CC BY 4.0.
 import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
@@ -8,6 +8,7 @@ import {
   allStake,
   consolidate,
   entitiesToCross,
+  mergeGroup,
   selectCore,
 } from "../app/lib/core-model.ts";
 import { CORE_SIZE, MAX_EFFECTIVE_BALANCE_IZAR_ETH } from "../app/lib/pq-orbit.ts";
@@ -71,24 +72,19 @@ const names = new Map(
 );
 const records = await verified("validators.csv.gz");
 
-// Consolidation needs one withdrawal address, and operators sharing a pool's
-// address do not merge with each other.
 const validatorsBy = (label) =>
   records.map((record) => ({
     balance: Number(record.effective_balance_eth),
     entity: record[label],
-    group: [
-      record.withdrawal_address,
-      record.operator_organisation,
-      record.organisation,
-    ].join("|"),
-    canMerge:
-      record.credentials_prefix !== "0x00" && Number(record.effective_balance_eth) > 0,
+    group: mergeGroup(record),
   }));
 
 const share = (eth, total) => Math.round((eth / total) * 10_000) / 10_000;
 
-// The largest entities, as many as it takes to reach two thirds.
+const unattributed = (stake) =>
+  share(stake.entities.find(({ entity }) => entity === "")?.eth ?? 0, stake.eth);
+
+// The largest allocators, as many as it takes to reach two thirds.
 const largest = (stake) =>
   stake.entities
     .filter(({ entity }) => entity !== "")
@@ -104,7 +100,7 @@ const run = (label) =>
 const operators = [];
 let operatorsToday;
 for (const { tally } of run("operator_organisation")) {
-  operatorsToday ??= entitiesToCross(allStake(tally));
+  operatorsToday ??= allStake(tally);
   operators.push(entitiesToCross(selectCore(tally, CORE_SIZE)));
 }
 
@@ -113,13 +109,15 @@ let today;
 for (const { validators, tally } of run("organisation")) {
   if (!today) {
     const stake = allStake(tally);
-    const unattributed = stake.entities.find(({ entity }) => entity === "")?.eth ?? 0;
     today = {
       validators,
       stakeEth: stake.eth,
-      unattributed: share(unattributed, stake.eth),
-      entities: entitiesToCross(stake),
-      operators: operatorsToday,
+      unattributed: {
+        allocators: unattributed(stake),
+        operators: unattributed(operatorsToday),
+      },
+      allocators: entitiesToCross(stake),
+      operators: entitiesToCross(operatorsToday),
       largest: largest(stake),
     };
   }
@@ -128,7 +126,7 @@ for (const { validators, tally } of run("organisation")) {
     validators,
     coreEth: Math.round(core.eth),
     smallestEth: core.smallestEth,
-    entities: entitiesToCross(core),
+    allocators: entitiesToCross(core),
     operators: operators[steps.length],
     largest: largest(core),
   });
@@ -156,5 +154,5 @@ const json = [
 JSON.parse(json);
 await writeFile(OUTPUT_URL, json, "utf8");
 console.log(
-  `Updated core snapshot: ${today.validators.toLocaleString("en-US")} validators at epoch ${manifest.through_epoch.toLocaleString("en-US")}; the core holds ${((100 * steps[0].coreEth) / today.stakeEth).toFixed(1)}% of stake today and ${((100 * steps[100].coreEth) / today.stakeEth).toFixed(1)}% fully merged.`,
+  `Updated core snapshot: ${today.validators.toLocaleString("en-US")} validators at epoch ${manifest.through_epoch.toLocaleString("en-US")}; the core holds ${((100 * steps[0].coreEth) / today.stakeEth).toFixed(1)}% of stake today and ${((100 * steps[100].coreEth) / today.stakeEth).toFixed(1)}% after all modelled merges.`,
 );

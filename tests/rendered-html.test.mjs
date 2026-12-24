@@ -667,17 +667,19 @@ test("server-renders the PQ Orbit explainer behind its own page tab", async () =
   assert.doesNotMatch(html, /<details[^>]*\sopen/);
 
   // The slider starts at today's balances. Gasper is unchanged, so finality
-  // matches the explorer's coupled baseline; a third of the core can be slashed.
+  // matches the explorer's coupled baseline; a third of the core is slashable.
   const panel = html.slice(html.indexOf('class="orbit-security"'));
   assert.match(panel, /<input[^>]*id="orbit-consolidation"[^>]*>/);
   assert.match(panel, /Expected finality<\/dt>[\s\S]*?16m 6s/);
   assert.ok(panel.includes(`Stake behind finality</dt><dd>${millions(steps[0].coreEth)}</dd>`));
   assert.ok(
-    panel.includes(`Cost to revert finality</dt><dd>≥<!-- -->${millions(steps[0].coreEth / 3)}</dd>`),
+    panel.includes(
+      `Slashable if finality reverts</dt><dd>≈<!-- -->${millions(steps[0].coreEth / 3)}</dd>`,
+    ),
   );
   assert.ok(
     panel.includes(
-      `Entities to stall finality</dt><dd>${steps[0].entities.stall}</dd><small>${today.entities.stall}<!-- --> today`,
+      `Allocators to pass ⅓ of votes</dt><dd>${steps[0].allocators.stall}</dd><small>${today.allocators.stall}<!-- --> today`,
     ),
   );
   assert.match(panel, /href="https:\/\/ladidan\.github\.io\/pq-orbit-diversity-sim\/"/);

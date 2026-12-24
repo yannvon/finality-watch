@@ -29,11 +29,10 @@ import {
   PQ_ORBIT_AS_OF,
   PQ_ORBIT_SPEC_COMMIT,
   PQ_ORBIT_SPEC_URL,
+  SLOTS_PER_EPOCH,
   XMSS_SIGNATURE_BYTES,
-  formatEth,
   formatMegabytes,
   signatureBytesPerSlot,
-  stakeToRevertFinality,
 } from "../lib/pq-orbit";
 
 const TITLE = "PQ Orbit";
@@ -134,12 +133,12 @@ const maximumLoad = signatureBytesPerSlot(today.validators);
 
 const TRADEOFFS = [
   {
-    title: "Less stake behind finality",
-    body: `Only the core’s stake secures finality. With today’s balances, reverting it would cost ${formatEth(stakeToRevertFinality(coreToday.coreEth))} instead of ${formatEth(stakeToRevertFinality(today.stakeEth))}. The gap closes only as stake consolidates.`,
+    title: "Less stake, held by fewer",
+    body: "Only the core’s stake secures finality, and stakers who merge early hold a larger share of it than of all stake. Both gaps narrow as more stake consolidates.",
   },
   {
-    title: "More concentrated votes",
-    body: `Large stakers fill the core, so fewer of them decide. With today’s balances, ${coreToday.entities.stall} ${coreToday.entities.stall === 1 ? "entity" : "entities"} could stall finality instead of ${today.entities.stall}, and ${coreToday.entities.finalize} could finalize alone instead of ${today.entities.finalize}.`,
+    title: "Easier short reorgs",
+    body: `Each slot’s block gets about ${CORE_SIZE / SLOTS_PER_EPOCH} core votes, against ${formatCompactCount(today.validators / SLOTS_PER_EPOCH)} votes today. With so few, a large staker who proposes one block can by luck hold enough votes to displace the next proposer’s, without a slashable vote. Finalized blocks are not affected.`,
   },
   {
     title: "Proposers shape small validators’ pay",
@@ -389,7 +388,8 @@ export default function PqOrbitPage() {
           <p>
             PQ Orbit keeps Gasper’s 32-slot epochs, so finality takes as long as it
             does now. But only the core’s votes count toward it. On{" "}
-            <Link href="/bls-dc">BLS DC</Link>, consolidation buys speed. Here it buys security.
+            <Link href="/bls-dc">BLS DC</Link>, consolidation buys speed. Here it puts more
+            stake behind finality.
           </p>
         </div>
         <OrbitSecurity finalitySeconds={gasperFinality.totalSeconds} />

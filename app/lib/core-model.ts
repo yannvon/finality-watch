@@ -5,10 +5,25 @@ export type Validator = {
   balance: number;
   // The staking service that chose the operator; "" when unattributed.
   entity: string;
-  // Validators that can merge with each other share a group.
-  group: string;
-  canMerge: boolean;
+  // Validators that can merge with each other share a group; null for the rest.
+  group: string | null;
 };
+
+// Merging takes one withdrawal address, which validators with BLS credentials
+// lack, and one operator. An address alone is not enough: a pool's can hold
+// hundreds of operators, so validators missing a label stay as they are.
+export function mergeGroup(record: {
+  withdrawal_address: string;
+  operator_organisation: string;
+  organisation: string;
+}): string | null {
+  const labels = [
+    record.withdrawal_address,
+    record.operator_organisation,
+    record.organisation,
+  ];
+  return labels.every(Boolean) ? labels.join("|") : null;
+}
 
 type Merge = { target: number; source: number; eth: number };
 
@@ -51,7 +66,7 @@ export function* consolidate(
   const members = new Map<string, Validator[]>();
   for (const validator of validators) {
     count(tally, validator.entity, validator.balance, 1);
-    if (!validator.canMerge) continue;
+    if (validator.group === null) continue;
     const group = members.get(validator.group);
     if (group) group.push(validator);
     else members.set(validator.group, [validator]);

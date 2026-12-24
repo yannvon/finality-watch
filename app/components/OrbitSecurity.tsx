@@ -9,7 +9,7 @@ import {
   MAX_EFFECTIVE_BALANCE_ELECTRA_ETH,
   MAX_EFFECTIVE_BALANCE_IZAR_ETH,
   formatEth,
-  stakeToRevertFinality,
+  slashableStake,
 } from "../lib/pq-orbit";
 
 const { today, steps } = coreSnapshot;
@@ -33,7 +33,7 @@ const yFor = (eth: number) =>
   CHART.bottom - (eth / STAKE_MAX) * (CHART.bottom - CHART.top);
 
 type Holders = {
-  entities: { stall: number; finalize: number };
+  allocators: { stall: number; finalize: number };
   largest: { name: string; share: number }[];
 };
 
@@ -50,13 +50,13 @@ function HolderRow({
   label: string;
   scale?: boolean;
 }) {
-  const { entities, largest } = holders;
+  const { allocators, largest } = holders;
   return (
     <li className={className}>
       {scale ? (
         <span aria-hidden="true" className="orbit-holders-scale">
-          <span>⅓ stalls</span>
-          <span>⅔ finalizes</span>
+          <span>&gt;⅓ can stall</span>
+          <span>≥⅔ can finalize</span>
         </span>
       ) : null}
       <span className="orbit-holders-label">
@@ -64,25 +64,27 @@ function HolderRow({
         {detail}
       </span>
       <span aria-hidden="true" className="orbit-holders-bar">
-        {largest.map((entity, index) => (
+        {largest.map(({ name, share }, index) => (
           <i
-            className={index < entities.stall ? "is-stalling" : undefined}
-            key={entity.name}
-            style={{ width: `${entity.share * 100}%` }}
+            className={index < allocators.stall ? "is-stalling" : undefined}
+            key={name}
+            style={{ width: `${share * 100}%` }}
           >
-            <span>{entity.name}</span>
+            <span>{name}</span>
           </i>
         ))}
       </span>
       <span className="orbit-holders-value">
         <span>
-          <b>{entities.stall}</b> to stall
+          <b>{allocators.stall}</b> to pass ⅓
         </span>
         <span>
-          <b>{entities.finalize}</b> to finalize alone
+          <b>{allocators.finalize}</b> to reach ⅔
         </span>
       </span>
-      <small>{largest.map((entity) => entity.name).join(", ")}</small>
+      <small>
+        {largest.map(({ name, share }) => `${name} ${Math.round(share * 100)}%`).join(", ")}
+      </small>
     </li>
   );
 }
@@ -121,10 +123,8 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
   const selectedX = xFor(percent);
   const selectedY = yFor(step.coreEth);
   const labelOnRight = percent < 20;
-  // Close to today's line, the value moves below the curve, which is steeper on
-  // narrow charts.
+  // Close to today's line, the value moves below the curve.
   const labelBelow = selectedY - yFor(today.stakeEth) < 28;
-  const labelOffset = labelBelow ? (compact ? 34 : 26) : labelOnRight ? -30 : -12;
   const lastCoreEth = steps[steps.length - 1].coreEth;
 
   return (
@@ -147,18 +147,22 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
           <small>{coreShare}% of all stake</small>
         </div>
         <div>
-          <dt>Cost to revert finality</dt>
-          <dd>≥{formatEth(stakeToRevertFinality(step.coreEth))}</dd>
-          <small>≥{formatEth(stakeToRevertFinality(today.stakeEth))} today</small>
+          <dt>Slashable if finality reverts</dt>
+          <dd>≈{formatEth(slashableStake(step.coreEth))}</dd>
+          <small>≈{formatEth(slashableStake(today.stakeEth))} today</small>
         </div>
         <div className="is-accent">
-          <dt>Entities to stall finality</dt>
-          <dd>{step.entities.stall}</dd>
-          <small>{today.entities.stall} today</small>
+          <dt>Allocators to pass ⅓ of votes</dt>
+          <dd>{step.allocators.stall}</dd>
+          <small>{today.allocators.stall} today</small>
         </div>
       </dl>
 
       <div className="orbit-security-chart">
+        <p>
+          Merge more of today’s validators and see the core that Izar would start with. A scenario,
+          not a forecast.
+        </p>
         <div className="range-control chart-axis-control">
           <div className="range-labels">
             <label htmlFor="orbit-consolidation">Consolidation progress</label>
@@ -167,7 +171,7 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
             </output>
           </div>
           <input
-            aria-valuetext={`${percent}% merged: ${formatCount(step.validators)} validators remain, the core holds ${formatEth(step.coreEth)}, or ${coreShare}% of all stake`}
+            aria-valuetext={`${percent}% of modelled merges: ${formatCount(step.validators)} validators remain, the core holds ${formatEth(step.coreEth)}, or ${coreShare}% of all stake`}
             className="scenario-range"
             id="orbit-consolidation"
             max={steps.length - 1}
@@ -180,13 +184,13 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
           <div className="range-bounds">
             <span>Today’s balances</span>
             <span>Drag or use arrow keys</span>
-            <span>Fully merged</span>
+            <span>All modelled merges</span>
           </div>
         </div>
 
         <div ref={chartRef}>
           <svg
-            aria-label={`Expected finality stays at about ${finality} while the core’s stake rises from ${formatEth(steps[0].coreEth)} with today’s balances to ${formatEth(lastCoreEth)} once validators are fully merged. All ${formatEth(today.stakeEth)} of stake votes today.`}
+            aria-label={`Expected finality stays at about ${finality} while the core’s stake rises from ${formatEth(steps[0].coreEth)} with today’s balances to ${formatEth(lastCoreEth)} after all modelled merges. All ${formatEth(today.stakeEth)} of stake votes today.`}
             className="capacity-chart finality-time-chart"
             role="img"
             viewBox={`0 0 ${width} ${CHART.height}`}
@@ -216,23 +220,23 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
               </g>
             ))}
             <path className="orbit-core-area" d={area(coreCurve)} />
-            <path className="orbit-revert-area" d={area(curve(stakeToRevertFinality))} />
+            <path className="orbit-slashable-area" d={area(curve(slashableStake))} />
             <path className="orbit-core-line" d={`M ${coreCurve}`} />
             <text
               className="orbit-area-label"
               textAnchor="end"
               x={right - 12}
-              y={(yFor(lastCoreEth) + yFor(stakeToRevertFinality(lastCoreEth))) / 2 + 4}
+              y={(yFor(lastCoreEth) + yFor(slashableStake(lastCoreEth))) / 2 + 4}
             >
-              {compact ? "Core stake, in ETH" : "Core stake behind finality, in ETH"}
+              {compact ? "Core stake" : "Core stake behind finality, in ETH"}
             </text>
             <text
               className="orbit-area-label"
               textAnchor="end"
               x={right - 12}
-              y={(CHART.bottom + yFor(stakeToRevertFinality(lastCoreEth))) / 2 + 4}
+              y={(CHART.bottom + yFor(slashableStake(lastCoreEth))) / 2 + 4}
             >
-              {compact ? "A third: cost to revert" : "A third of it, slashed if finality is reverted"}
+              {compact ? "A third: slashable" : "A third of it, slashable if finality is reverted"}
             </text>
             <line
               className="orbit-today-line"
@@ -255,15 +259,18 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
             <circle className="orbit-speed-point" cx={selectedX} cy={CHART.speedY} r="5" />
             <circle className="selected-halo" cx={selectedX} cy={selectedY} r="13" />
             <circle className="selected-point" cx={selectedX} cy={selectedY} r="5" />
-            <text
-              aria-hidden="true"
-              className={labelBelow ? "selected-label is-on-area" : "selected-label"}
-              textAnchor={labelOnRight ? "start" : "end"}
-              x={selectedX + (labelOnRight ? 14 : -14)}
-              y={selectedY + labelOffset}
-            >
-              {compact ? formatEth(step.coreEth).replace(" ETH", "") : formatEth(step.coreEth)}
-            </text>
+            {/* Narrow charts have no room for it; the figure above says the same. */}
+            {compact ? null : (
+              <text
+                aria-hidden="true"
+                className={labelBelow ? "selected-label is-on-area" : "selected-label"}
+                textAnchor={labelOnRight ? "start" : "end"}
+                x={selectedX + (labelOnRight ? 14 : -14)}
+                y={selectedY + (labelBelow ? 26 : labelOnRight ? -30 : -12)}
+              >
+                {formatEth(step.coreEth)}
+              </text>
+            )}
 
             {validatorTicks.map((tick) => (
               <g className="x-tick" key={tick}>
@@ -283,7 +290,12 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
       </div>
 
       <div className="orbit-holders">
-        <h3>Who can stall or finalize</h3>
+        <h3>How concentrated are the votes?</h3>
+        <p>
+          An allocator is the pool, exchange or company that chooses who runs its validators. Its
+          operators can vote independently, so these counts show concentration, not control. Some
+          labels are estimates.
+        </p>
         <ul>
           <HolderRow
             className="is-today"
@@ -299,10 +311,9 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
           />
         </ul>
         <p>
-          An entity is a pool, exchange or company that chooses who runs its validators. Its
-          operators can vote independently. Counted by operator, it takes {step.operators.stall}{" "}
-          to stall and {step.operators.finalize} to finalize, against {today.operators.stall} and{" "}
-          {today.operators.finalize} today.
+          By operator, it takes {step.operators.stall} to pass ⅓ and {step.operators.finalize} to
+          reach ⅔, against {today.operators.stall} and {today.operators.finalize} today. If more
+          than ⅓ of votes go missing, finality stalls while blocks continue.
         </p>
       </div>
 
@@ -325,17 +336,21 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
 
       <details className="orbit-detail">
         <summary>
-          <span>
-            How this is modelled <small>A scenario, not a forecast</small>
-          </span>
+          How this is modelled
           <i aria-hidden="true">+</i>
         </summary>
         <ul>
           <li>
-            Validators merge if they share a withdrawal address and an operator, the smallest into
-            the largest, up to {formatCount(MAX_EFFECTIVE_BALANCE_IZAR_ETH)} ETH. That is the
-            highest maximum balance an owner can pick when registering a post-quantum key
+            Validators merge if they share a withdrawal address, an operator and an allocator, the
+            smallest into the largest, up to {formatCount(MAX_EFFECTIVE_BALANCE_IZAR_ETH)} ETH. That
+            is the highest maximum balance an owner can pick when registering a post-quantum key
             (EIP-8561). The slider moves all these groups forward together.
+          </li>
+          <li>
+            Validators with a missing label stay as they are, because one address can serve hundreds
+            of operators. {Math.round(today.unattributed.allocators * 100)}% of today’s stake has no
+            known allocator and {Math.round(today.unattributed.operators * 100)}% no known operator.
+            That stake counts in the totals but toward no one.
           </li>
           <li>
             The higher maximum matters. At today’s{" "}
@@ -344,18 +359,15 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
           </li>
           <li>
             The core is the {formatCount(CORE_SIZE)} largest validators at each step, assuming all
-            of them register a post-quantum key. Validators tied for the last seats count by their
-            chance of getting one.
+            of them register a post-quantum key in time. Queues and later changes to the core are
+            left out. Validators tied for the last seats count by their chance of getting one, so an
+            actual draw can shift a count.
           </li>
           <li>
             Reverting finality takes two conflicting finalized checkpoints. They expose at least a
             third of the core’s stake to slashing, less whatever entered or left the core in
             between. Attester slashings are due to pause on Jan 7, 2027 (EIP-8560) and to return at
             Izar.
-          </li>
-          <li>
-            {Math.round(today.unattributed * 100)}% of today’s stake has no known entity. It counts
-            in the totals and toward no entity.
           </li>
           <li>
             Ladislaus’s simulator uses the 6,144 core seats still in the EIP text, so its numbers

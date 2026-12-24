@@ -100,12 +100,14 @@ the commit together with any value.
 
 PQ Orbit keeps Gasper, so finality takes as long as the explorer's coupled
 baseline however far stake consolidates. The consolidation slider shows what does
-change: the stake behind finality, the cost of reverting it, and how many entities
-can stall or finalize. `app/lib/core-model.ts` merges validators that share a
-withdrawal address and an operator, picks the core at each step, and counts who
-holds it. `npm run snapshot:core` runs it over every active validator and writes
-`app/data/core-snapshot.json`; run it again whenever the core size or the maximum
-balance changes.
+change: the stake behind finality, how much of it is slashable if finality is
+reverted, and how concentrated the votes are. `app/lib/core-model.ts` merges
+validators that share a withdrawal address, an operator and an allocator, all
+known, picks the core at each step, and counts who holds it. An allocator chooses
+operators that can vote independently, so the page presents its counts as
+concentration, not as control. `npm run snapshot:core` runs the model over every
+active validator and writes `app/data/core-snapshot.json`; run it again whenever
+the core size or the maximum balance changes.
 
 The view is based on Ladislaus's
 [core attester diversity simulator](https://github.com/ladidan/pq-orbit-diversity-sim),

@@ -7708,13 +7708,6 @@ footer > a:last-child:hover {
   outline-offset: -3px;
 }
 
-.orbit-detail > summary small {
-  margin-left: 6px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 500;
-}
-
 .orbit-detail > summary i {
   display: grid;
   flex: none;
@@ -7775,7 +7768,14 @@ footer > a:last-child:hover {
 }
 
 .orbit-security-chart {
-  padding: 18px 28px 12px;
+  padding: 20px 28px 12px;
+}
+
+.orbit-security-chart > p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
 }
 
 /* The chart's margins less half a slider thumb, so the thumb sits on the guide. */
@@ -7803,7 +7803,7 @@ footer > a:last-child:hover {
   fill: #e1e8d8;
 }
 
-.orbit-revert-area {
+.orbit-slashable-area {
   fill: #b9c9ab;
 }
 
@@ -7841,7 +7841,7 @@ footer > a:last-child:hover {
 .orbit-holders ul {
   display: grid;
   gap: 14px;
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -7991,6 +7991,10 @@ footer > a:last-child:hover {
   color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.6;
+}
+
+.orbit-holders > h3 + p {
+  margin-top: 6px;
 }
 
 .orbit-credit {
@@ -8466,7 +8470,7 @@ footer > a:last-child:hover {
 
   /* One line at every step, so the panel keeps its height while dragging. */
   .orbit-security .orbit-figures dd {
-    font-size: 1.3rem;
+    font-size: clamp(1.1rem, 5.5vw, 1.3rem);
     white-space: nowrap;
   }
 
@@ -8499,11 +8503,6 @@ footer > a:last-child:hover {
   .orbit-holders-label,
   .orbit-holders-value {
     margin-bottom: 10px;
-  }
-
-  .orbit-detail > summary small {
-    display: block;
-    margin: 2px 0 0;
   }
 
   .orbit-credit {

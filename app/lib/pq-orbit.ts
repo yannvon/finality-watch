@@ -56,9 +56,10 @@ export function seededRandom(seed: number) {
   };
 }
 
-// Two conflicting finalized checkpoints make at least a third of the stake
-// that finalizes slashable; under PQ Orbit that is the core.
-export function stakeToRevertFinality(finalizingStakeEth: number) {
+// Two conflicting finalized checkpoints make at least a third of the stake that
+// finalizes slashable, less what entered or left it in between. Under PQ Orbit
+// that stake is the core's.
+export function slashableStake(finalizingStakeEth: number) {
   return finalizingStakeEth / 3;
 }
 

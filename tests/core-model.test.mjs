@@ -6,16 +6,12 @@ import {
   allStake,
   consolidate,
   entitiesToCross,
+  mergeGroup,
   selectCore,
 } from "../app/lib/core-model.ts";
 import { CORE_SIZE, MAX_EFFECTIVE_BALANCE_IZAR_ETH } from "../app/lib/pq-orbit.ts";
 
-const validator = (balance, entity, group = entity, canMerge = true) => ({
-  balance,
-  entity,
-  group,
-  canMerge,
-});
+const validator = (balance, entity, group = entity) => ({ balance, entity, group });
 
 function balancesAt(validators, cap, progress) {
   const [{ validators: remaining, tally }] = consolidate(validators, cap, [progress]);
@@ -37,14 +33,28 @@ test("consolidation merges whole validators within a group, up to the cap", () =
     // Together above the cap.
     validator(70, "exchange"),
     validator(40, "exchange"),
-    // Withdrawal credentials that cannot consolidate.
-    validator(5, "solo", "solo", false),
-    validator(5, "solo", "solo", false),
+    // Not known to belong together.
+    validator(5, "", null),
+    validator(5, "", null),
   ];
 
   assert.deepEqual(balancesAt(validators, 100, 0), [70, 60, 50, 40, 30, 20, 10, 5, 5]);
   // 20 joins 60; 30 no longer fits there and joins 50.
   assert.deepEqual(balancesAt(validators, 100, 1), [80, 80, 70, 40, 10, 5, 5]);
+});
+
+test("only validators with the same known address, operator and allocator merge", () => {
+  const group = (operator_organisation, organisation = "pool", withdrawal_address = "0xb9d7") =>
+    mergeGroup({ withdrawal_address, operator_organisation, organisation });
+
+  assert.equal(group("operator 1"), group("operator 1"));
+  assert.notEqual(group("operator 1"), null);
+  assert.notEqual(group("operator 1"), group("operator 2"));
+  // Unlabelled validators at a pool's address can have different operators.
+  assert.equal(group(""), null);
+  assert.equal(group("operator 1", ""), null);
+  // BLS credentials have no withdrawal address.
+  assert.equal(group("operator 1", "pool", ""), null);
 });
 
 test("the core takes the largest balances and shares its last seats among ties", () => {
