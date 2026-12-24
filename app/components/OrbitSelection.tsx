@@ -97,6 +97,14 @@ export function OrbitSelection() {
         >
           {paused ? "Resume" : "Pause"}
         </button>
+        {/* Shown instead when reduced motion is on, since nothing plays then. */}
+        <button
+          className="motion-control-button orbit-next-epoch"
+          onClick={() => setEpoch((current) => current + 1)}
+          type="button"
+        >
+          Next epoch
+        </button>
       </div>
 
       <svg aria-hidden="true" className="orbit-dots" viewBox={`0 0 ${SIZE} ${SIZE}`}>

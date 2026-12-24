@@ -7563,6 +7563,10 @@ footer > a:last-child:hover {
   gap: 16px;
 }
 
+.orbit-selection-head .orbit-next-epoch {
+  display: none;
+}
+
 .orbit-selection-head p {
   margin: 0;
   color: var(--muted);
@@ -8552,6 +8556,14 @@ footer > a:last-child:hover {
   .orbit-dots-core,
   .orbit-dot.is-drawn {
     animation: none;
+  }
+
+  .orbit-selection-head .motion-control-button {
+    display: none;
+  }
+
+  .orbit-selection-head .orbit-next-epoch {
+    display: block;
   }
 }
 
