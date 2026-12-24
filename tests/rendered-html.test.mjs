@@ -650,6 +650,11 @@ test("server-renders the PQ Orbit explainer behind its own page tab", async () =
 
   assert.match(html, /<title>PQ Orbit · finality\.watch<\/title>/);
   assert.match(html, /<meta property="og:url" content="https:\/\/finality\.watch\/pq-orbit"\/>/);
+  assert.match(
+    html,
+    /<meta property="og:image" content="https:\/\/finality\.watch\/og-pq-orbit\.png"\/>/,
+  );
+  await access(new URL("../public/og-pq-orbit.png", import.meta.url));
   assert.match(html, /<a aria-current="page" href="\/pq-orbit">PQ Orbit<\/a>/);
   assert.match(html, /<a href="#how-it-works">How it works<\/a>/);
   assert.match(html, /EIP-8558/);

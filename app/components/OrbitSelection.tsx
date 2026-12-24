@@ -4,49 +4,17 @@ import { useEffect, useState } from "react";
 import coreSnapshot from "../data/core-snapshot.json";
 import { formatCompactCount } from "../lib/model";
 import {
-  ATTESTERS_PER_EPOCH,
-  CORE_SIZE,
-  ORBIT_SIZE,
-  seededRandom,
-} from "../lib/pq-orbit";
+  ATTESTERS_PER_DOT,
+  CORE_DOTS,
+  DOTS_SIZE,
+  LIT_RADIUS,
+  OUTSIDE_DOTS,
+  WAITING_RADIUS,
+  drawOrbit,
+} from "../lib/orbit-dots";
+import { ATTESTERS_PER_EPOCH, CORE_SIZE, ORBIT_SIZE } from "../lib/pq-orbit";
 
 const EPOCH_MS = 1_600;
-
-// Lit dots are to scale: 35 core and 5 orbit dots each stand for as many
-// attesters. The validators waiting outside are only hinted at.
-const CORE_DOTS = 35;
-const DRAWN_DOTS = 5;
-const ATTESTERS_PER_DOT = Math.round(CORE_SIZE / CORE_DOTS);
-
-const SIZE = 300;
-const LIT_RADIUS = 5.6;
-const WAITING_RADIUS = 2.6;
-
-// One sunflower spiral holds every dot, with a gap between core and the rest.
-function spiralDots(from: number, to: number) {
-  return Array.from({ length: to - from }, (_, offset) => {
-    const index = from + offset;
-    const distance = 8.6 * Math.sqrt(index + 0.5);
-    const angle = index * Math.PI * (3 - Math.sqrt(5));
-    // Rounded, so the server and every browser render the same markup.
-    return {
-      x: (SIZE / 2 + distance * Math.cos(angle)).toFixed(2),
-      y: (SIZE / 2 + distance * Math.sin(angle)).toFixed(2),
-    };
-  });
-}
-
-const CORE = spiralDots(0, CORE_DOTS);
-const OUTSIDE = spiralDots(78, 272);
-
-function drawOrbit(epoch: number) {
-  const random = seededRandom(epoch * 7_919 + 1);
-  const drawn = new Set<number>();
-  while (drawn.size < DRAWN_DOTS) {
-    drawn.add(Math.floor(random() * OUTSIDE.length));
-  }
-  return drawn;
-}
 
 export function OrbitSelection() {
   const [epoch, setEpoch] = useState(1);
@@ -107,13 +75,13 @@ export function OrbitSelection() {
         </button>
       </div>
 
-      <svg aria-hidden="true" className="orbit-dots" viewBox={`0 0 ${SIZE} ${SIZE}`}>
+      <svg aria-hidden="true" className="orbit-dots" viewBox={`0 0 ${DOTS_SIZE} ${DOTS_SIZE}`}>
         <g className="orbit-dots-core" key={epoch}>
-          {CORE.map((dot) => (
+          {CORE_DOTS.map((dot) => (
             <circle cx={dot.x} cy={dot.y} key={`${dot.x} ${dot.y}`} r={LIT_RADIUS} />
           ))}
         </g>
-        {OUTSIDE.map((dot, index) => (
+        {OUTSIDE_DOTS.map((dot, index) => (
           <circle
             className={drawn.has(index) ? "orbit-dot is-drawn" : "orbit-dot"}
             cx={dot.x}

@@ -50,13 +50,20 @@ export const metadata: Metadata = {
     siteName: "finality.watch",
     title: "PQ Orbit explained",
     description: DESCRIPTION,
-    images: [{ url: "/og-wip.png", width: 1734, height: 907, alt: "finality.watch" }],
+    images: [
+      {
+        url: "/og-pq-orbit.png",
+        width: 1734,
+        height: 907,
+        alt: "A core of 7,168 validators that votes every epoch, inside an orbit of 1,024 drawn from everyone else",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "PQ Orbit explained · finality.watch",
     description: DESCRIPTION,
-    images: ["/og-wip.png"],
+    images: ["/og-pq-orbit.png"],
   },
 };
 
