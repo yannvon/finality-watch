@@ -155,7 +155,7 @@ const TRADEOFFS = [
   },
   {
     title: "No sync-committee light clients",
-    body: "Izar removes sync committees (EIP-8390) on both post-quantum paths, so light clients that follow them lose that check.",
+    body: "Izar removes sync committees (EIP-8390), so light clients that follow them lose that check. A replacement that follows the core’s votes is proposed (EIP-8576).",
   },
 ];
 
@@ -197,13 +197,18 @@ const TIMELINE = [
   },
   {
     date: "Dec 17",
-    text: "orb-devnet-0 starts from a PQ Orbit genesis. It is shut down within days: blob expiry was not set and nodes ran out of disk. orb-devnet-1 is being specified.",
+    text: "orb-devnet-0 starts from a PQ Orbit genesis. It is shut down within days: blob expiry was not set and nodes ran out of disk.",
     href: "https://forkcast.org/calls/acdt/108/",
   },
   {
     date: "Dec 22",
     text: "ACDC #194 makes PQ Orbit the headliner of Izar and schedules it for inclusion, with no objections. EIP-8558 is merged into the Izar specs the same day.",
     href: "https://forkcast.org/calls/acdc/194/",
+  },
+  {
+    date: "Dec 23",
+    text: "consensus-specs v1.7.2 is the first release with PQ Orbit in Izar. orb-devnet-1 will run it from genesis and has no launch date yet.",
+    href: "https://notes.ethereum.org/@ethpandaops/orb-devnet-1",
   },
 ];
 
@@ -233,7 +238,7 @@ const SOURCES = [
   { label: "PQ-CL breakout #9", href: "https://forkcast.org/calls/pqcl/009/" },
   { label: "PQ-CL breakout #10", href: "https://forkcast.org/calls/pqcl/010/" },
   { label: "PQ-CL breakout #11", href: "https://forkcast.org/calls/pqcl/011/" },
-  { label: "orb-devnet-0", href: "https://notes.ethereum.org/@ethpandaops/orb-devnet-0" },
+  { label: "orb-devnet-1", href: "https://notes.ethereum.org/@ethpandaops/orb-devnet-1" },
 ];
 
 export default function PqOrbitPage() {
@@ -441,9 +446,9 @@ export default function PqOrbitPage() {
               8,192 or 16,384 attesters.
             </li>
             <li>
-              How much stake consolidates before the fork. Izar lets validators opt
-              into an 8,192 ETH maximum balance and merges validators that register
-              a consolidation at the fork.
+              How much stake consolidates. When a validator registers its post-quantum
+              key, its owner picks a maximum balance of up to 8,192 ETH, which cannot
+              change later, or registers a merge that takes effect at the fork.
             </li>
             <li>
               When Izar ships. On ACDC #194, some aimed for the end of March 2027 and

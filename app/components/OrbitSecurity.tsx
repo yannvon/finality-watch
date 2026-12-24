@@ -333,8 +333,9 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
         <ul>
           <li>
             Validators merge if they share a withdrawal address and an operator, the smallest into
-            the largest, up to the {formatCount(MAX_EFFECTIVE_BALANCE_IZAR_ETH)} ETH maximum that
-            EIP-8561 proposes. The slider moves all these groups forward together.
+            the largest, up to {formatCount(MAX_EFFECTIVE_BALANCE_IZAR_ETH)} ETH. That is the
+            highest maximum balance an owner can pick when registering a post-quantum key
+            (EIP-8561). The slider moves all these groups forward together.
           </li>
           <li>
             The higher maximum matters. At today’s{" "}
@@ -349,8 +350,8 @@ export function OrbitSecurity({ finalitySeconds }: { finalitySeconds: number }) 
           <li>
             Reverting finality takes two conflicting finalized checkpoints. They expose at least a
             third of the core’s stake to slashing, less whatever entered or left the core in
-            between. Attester slashings are due to be paused at Glamsterdam (EIP-8560) and to return
-            at Izar.
+            between. Attester slashings are due to pause on Jan 7, 2027 (EIP-8560) and to return at
+            Izar.
           </li>
           <li>
             {Math.round(today.unattributed * 100)}% of today’s stake has no known entity. It counts
