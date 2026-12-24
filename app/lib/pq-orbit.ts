@@ -12,6 +12,8 @@ export const XMSS_SIGNATURE_BYTES = 2_264;
 export const BLS_SIGNATURE_BYTES = 96;
 export const MAX_ATTESTATION_SIGNATURES_PER_BLOCK = 1_024;
 export const MAX_ORBIT_ATTESTATION_SIGNATURES_PER_BLOCK = 128;
+// In epochs.
+export const UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY = 16_384;
 export const MAX_EFFECTIVE_BALANCE_ELECTRA_ETH = 2_048;
 // EIP-8561, in the Izar base that both post-quantum paths share.
 export const MAX_EFFECTIVE_BALANCE_IZAR_ETH = 8_192;

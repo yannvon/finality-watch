@@ -23,6 +23,7 @@ import {
   ATTESTERS_PER_SLOT,
   BLS_SIGNATURE_BYTES,
   CORE_SIZE,
+  EPOCH_SECONDS,
   MAX_ATTESTATION_SIGNATURES_PER_BLOCK,
   MAX_ORBIT_ATTESTATION_SIGNATURES_PER_BLOCK,
   ORBIT_SIZE,
@@ -30,6 +31,7 @@ import {
   PQ_ORBIT_SPEC_COMMIT,
   PQ_ORBIT_SPEC_URL,
   SLOTS_PER_EPOCH,
+  UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY,
   XMSS_SIGNATURE_BYTES,
   formatMegabytes,
   signatureBytesPerSlot,
@@ -78,6 +80,10 @@ const asOf = new Intl.DateTimeFormat("en-US", {
 // Gasper is unchanged, so expected finality is the explorer's coupled baseline.
 const gasperFinality = calculateFinalityTiming(REFERENCE_ROUND_SECONDS, SLOT_SECONDS, 2);
 
+const unregisteredExitDays = Math.round(
+  (UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY * EPOCH_SECONDS) / 86_400,
+);
+
 const { today } = coreSnapshot;
 const coreToday = coreSnapshot.steps[0];
 const validatorsToday = formatCompactCount(today.validators);
@@ -89,7 +95,7 @@ const orbitToCoreStake =
 const SELECTION_DETAILS: readonly { question: string; answer: ReactNode }[] = [
   {
     question: "Who gets a core seat?",
-    answer: `The ${formatCount(CORE_SIZE)} active validators with the largest effective balances. With today’s balances that takes ${formatCount(coreToday.smallestEth)} ETH. A hash that changes every epoch breaks ties. The core must change slowly, because that is what keeps a third of its stake slashable if finality is reverted. So a larger validator replaces the lowest-ranked member only within a budget that grows by the exit churn limit each epoch. Entering costs its own balance plus twice the balance it displaces. No one enters during an inactivity leak.`,
+    answer: `At the fork, the ${formatCount(CORE_SIZE)} active validators with the largest effective balances. With today’s balances that takes ${formatCount(coreToday.smallestEth)} ETH. From then on the core must change slowly, because that is what keeps a third of its stake slashable if finality is reverted. So a higher-ranked validator replaces the lowest-ranked member only within a budget that grows each epoch. A hash that changes every epoch breaks ties. During an inactivity leak, no one enters unless the core is empty.`,
   },
   {
     question: "What is the orbit for?",
@@ -98,16 +104,20 @@ const SELECTION_DETAILS: readonly { question: string; answer: ReactNode }[] = [
   },
   {
     question: "Why don’t orbit votes count toward finality?",
-    answer: `Finality is safe because two conflicting checkpoints need many of the same validators to vote for both, and those can be slashed. The core changes slowly, so that overlap is guaranteed. The orbit is new every epoch, so two orbits share almost no voters, and counting them would weaken the guarantee. It would also add little: with today’s balances an orbit holds ${(orbitToCoreStake * 100).toFixed(1)}% as much stake as the core. Orbit votes still count toward paying block builders.`,
+    answer: `Finality is safe because two conflicting checkpoints need many of the same validators to vote for both, and those can be slashed. That overlap is guaranteed only if the voters change slowly, as the core does. An orbit that counted would have to rotate slowly too, so small validators would vote in long stretches with long gaps in between. It would also add little: with today’s balances an orbit holds about ${(orbitToCoreStake * 100).toFixed(1)}% as much stake as the core. To pick the head of the chain, clients count the latest votes of the last justified checkpoint’s core.`,
   },
   {
     question: "Who proposes blocks?",
     answer:
-      "Every active validator, with odds proportional to its stake, as today. Validators outside the core keep proposing blocks and earning the fees and MEV. Only the payload timeliness committee now comes from the validators that vote in that epoch.",
+      "Every active, unslashed validator, with odds proportional to its stake, as today. Validators outside the core keep proposing blocks and earning the fees and MEV. Only the payload timeliness committee now comes from the validators that vote in that epoch.",
   },
   {
     question: "How do votes reach the chain?",
     answer: `Each vote travels as its own signature. Every node joins one attestation subnet and receives all of them, and proposers include them in blocks. A block holds up to ${formatCount(MAX_ATTESTATION_SIGNATURES_PER_BLOCK)} signatures, four slots’ worth, so votes can catch up after missed slots. At most ${MAX_ORBIT_ATTESTATION_SIGNATURES_PER_BLOCK} of them can come from the orbit, which leaves room for the core.`,
+  },
+  {
+    question: "What must validators do before the fork?",
+    answer: `Register a post-quantum key, or a merge into a validator that has one, early enough to be finalized before the fork. A validator with neither is exited at the fork and can withdraw about ${unregisteredExitDays} days later. A validator that still has BLS (0x00) withdrawal credentials cannot register, and its stake stays locked unless it first switches to an execution address.`,
   },
 ];
 
@@ -251,12 +261,13 @@ export default function PqOrbitPage() {
           <p className="section-kicker">Post-quantum consensus · EIP-8558</p>
           <h1 id="orbit-title">PQ Orbit</h1>
           <p className="orbit-lede">
-            Post-quantum signatures are about{" "}
-            {Math.round(XMSS_SIGNATURE_BYTES / BLS_SIGNATURE_BYTES)} times larger than
-            BLS signatures and much harder to aggregate. PQ Orbit keeps today’s
-            consensus protocol, Gasper, and caps who attests: the {formatCount(CORE_SIZE)} largest validators vote
-            every epoch, and {formatCount(ORBIT_SIZE)} others, drawn at random,
-            fill the remaining seats.
+            leanXMSS, the post-quantum signature planned for consensus, is about{" "}
+            {Math.round(XMSS_SIGNATURE_BYTES / BLS_SIGNATURE_BYTES)} times larger than a
+            BLS signature and much harder to aggregate. PQ Orbit keeps today’s
+            consensus protocol, Gasper, and caps who attests: a slow-changing core of
+            the {formatCount(CORE_SIZE)} largest validators votes every epoch,
+            and {formatCount(ORBIT_SIZE)} others, drawn at random, fill the remaining
+            seats.
           </p>
         </div>
         <aside className="orbit-status" aria-label="Proposal status">
@@ -299,7 +310,7 @@ export default function PqOrbitPage() {
           <div className="is-accent">
             <dt>Votes that finalize</dt>
             <dd>Core only</dd>
-            <small>Orbit votes are paid but carry no finality or fork-choice weight</small>
+            <small>Orbit votes are paid but don’t count toward finality</small>
           </div>
           <div>
             <dt>Expected finality</dt>
@@ -310,7 +321,11 @@ export default function PqOrbitPage() {
                 <span>{formatDuration(gasperFinality.totalSeconds)}</span>
               </span>
             </dd>
-            <small>Unchanged: Gasper still finalizes after two 32-slot epochs</small>
+            <small>
+              Unchanged: {formatDuration(gasperFinality.expectedInclusionSeconds)} to
+              inclusion, {formatDuration(gasperFinality.expectedFinalityGadgetWaitSeconds)}{" "}
+              to the next checkpoint, then two 32-slot epochs
+            </small>
           </div>
         </dl>
       </section>
@@ -347,14 +362,14 @@ export default function PqOrbitPage() {
         <div className="section-heading">
           <div>
             <p className="section-kicker">The constraint</p>
-            <h2 id="why-title">Post-quantum votes don’t compress.</h2>
+            <h2 id="why-title">leanXMSS votes don’t merge like BLS.</h2>
           </div>
           <p>
             Today a committee’s BLS signatures merge into one {BLS_SIGNATURE_BYTES}-byte
-            aggregate. A leanXMSS signature takes {formatCount(XMSS_SIGNATURE_BYTES)} bytes
-            and merges only inside a STARK proof, which needs leanVM, the slowest piece
-            to get ready. PQ Orbit does without it: each vote stays its own signature, so
-            fewer validators can vote.
+            aggregate. leanXMSS signatures take {formatCount(XMSS_SIGNATURE_BYTES)} bytes
+            and don’t merge that way. PQ Gasper would prove many of them at once with
+            leanVM, which isn’t ready. PQ Orbit carries each one separately, so fewer
+            validators can vote.
           </p>
         </div>
         <figure className="orbit-load">
@@ -496,7 +511,7 @@ export default function PqOrbitPage() {
                 <td>leanVM, new consensus and networking</td>
               </tr>
               <tr>
-                <th scope="row">Finality</th>
+                <th scope="row">Minimum finality</th>
                 <td className="is-orbit">12.8 min</td>
                 <td>12.8 min</td>
                 <td>16–64 sec</td>
@@ -517,9 +532,10 @@ export default function PqOrbitPage() {
           </table>
         </div>
         <p className="orbit-note">
-          From the Ethlabs note on Ethereum Magicians (Dec 10, 2026); finality
-          figures are minimums and dates are the authors’ estimates, not decisions.
-          ACDC #193 ruled out PQ DC as the first step.
+          From the Ethlabs note on Ethereum Magicians (Dec 10, 2026). Minimum finality
+          leaves out the average waits for inclusion and for the next checkpoint. Dates
+          are the authors’ estimates, not decisions. ACDC #193 ruled out PQ DC as the
+          first step.
         </p>
 
         <ol className="orbit-timeline">

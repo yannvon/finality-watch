@@ -121,7 +121,10 @@ export function OrbitSelection() {
           <h3>
             Core <span>{CORE_SIZE.toLocaleString("en-US")} validators</span>
           </h3>
-          <p>The largest by balance. They vote every epoch, and only their votes finalize.</p>
+          <p>
+            The largest by balance, replaced only slowly. They vote every epoch, and only their
+            votes finalize.
+          </p>
         </li>
         <li className="is-orbit">
           <h3>
